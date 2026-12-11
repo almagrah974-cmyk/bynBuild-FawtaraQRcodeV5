@@ -1,0 +1,37 @@
+name: fawtara
+description: Fawtara - تطبيق مشترك SAS Radius
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+  crypto: ^3.0.5
+  barcode_widget: ^2.0.4
+  encrypt: ^5.0.3
+  google_fonts: ^6.2.1
+  url_launcher: ^6.3.1
+  file_picker: ^8.1.2
+  share_plus: ^10.0.2
+  flutter_local_notifications: ^17.2.3
+  workmanager: ^0.5.2
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon.png"
+  adaptive_icon_background: "#0A2352"
+  adaptive_icon_foreground: "assets/icon_fg.png"

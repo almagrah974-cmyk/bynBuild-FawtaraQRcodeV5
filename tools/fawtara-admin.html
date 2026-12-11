@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fawtara — لوحة التحكم</title>
+<style>
+:root{--bg:#060e22;--card:#0f1f47;--line:#ffffff1a;--txt:#fff;--sub:#ffffffa0;--gold:#f2b84b;--ok:#34d399;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#060e22,#0b1b40);color:var(--txt);font-family:Tahoma,Arial,sans-serif;padding:14px;line-height:1.6}
+.wrap{max-width:760px;margin:auto}
+h1{font-size:22px;margin:6px 0;color:var(--gold)}
+h2{font-size:16px;margin:0 0 10px;color:var(--gold)}
+p.s{color:var(--sub);font-size:13px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+label{display:block;font-size:12.5px;color:var(--sub);margin:8px 0 3px}
+input[type=text],input[type=date],textarea,select{width:100%;background:#ffffff0f;border:1px solid var(--line);border-radius:12px;color:#fff;padding:10px;font-size:14px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;color:#fff;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--gold)}
+button{background:var(--gold);color:#0b1b40;border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+button.g{background:#ffffff14;color:#fff}
+button.d{background:#ff6b6b26;color:var(--bad)}
+.offer{border:1px dashed var(--line);border-radius:14px;padding:10px;margin:10px 0}
+.out{direction:ltr;text-align:left;font-family:monospace;font-size:12px;min-height:120px}
+.note{background:#f2b84b1a;border:1px solid #f2b84b55;border-radius:12px;padding:10px;font-size:13px;color:#ffe6a8}
+.ok{color:var(--ok);font-size:13px;min-height:20px}
+small{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fawtara — لوحة التحكم</h1>
+<p class="s">عدّل ما تريد، ثم انسخ "الكود الناتج" والصقه في ملف الإعدادات المنشور على الإنترنت (الرابط الذي وضعته في kConfigUrl). يتحدّث التطبيق عند أول فتح بعد التعديل.</p>
+<div class="note">الكود الناتج مُموَّه فلا يُقرأ بالعين، لكنه ليس تشفيرًا قويًا. لا تضع فيه أسرارًا غير عناوين الاتصال.</div>
+
+<div class="card">
+<h2>الشبكة وعناوين السيرفر</h2>
+<p class="s">لكل شبكة ملف إعدادات خاص بها. يجرّب التطبيق المحلي أولًا ثم الخارجي، ويختار أول عنوان يعمل. يمكنك ترك واحد فقط.</p>
+<label>اسم الشبكة (حروف إنجليزية بدون مسافات، مثل net1) — يجب أن يطابق kNetworkId في هذا التطبيق</label><input type="text" id="network" dir="ltr" placeholder="net1">
+<label>العنوان المحلي (داخل الشبكة)</label><input type="text" id="local" dir="ltr" placeholder="http://192.168.1.1">
+<label>العنوان الخارجي (من الإنترنت)</label><input type="text" id="external" dir="ltr" placeholder="http://5.6.7.8:8080">
+<label>العملة</label><input type="text" id="currency" placeholder="مثال: ل.س">
+</div>
+
+<div class="card">
+<h2>إعلان في أعلى الشاشة الرئيسية</h2>
+<label>النوع</label>
+<select id="an_level"><option value="info">معلومة</option><option value="ok">نجاح</option><option value="warn">تحذير</option><option value="danger">خطر</option></select>
+<label>العنوان</label><input type="text" id="an_title">
+<label>النص (اتركه فارغًا لإخفاء الإعلان)</label><textarea id="an_msg"></textarea>
+</div>
+
+<div class="card">
+<h2>العروض</h2>
+<div id="offers"></div>
+<button class="g" onclick="addOffer()">+ إضافة عرض</button>
+</div>
+
+<div class="card">
+<h2>رسائل للعملاء (إشعارات)</h2>
+<p class="s">تظهر في صندوق الإشعارات داخل التطبيق، وتصل كإشعار على الهاتف خلال دقائق. لا تعدّل رسالة نُشرت لتبقى نفس الرسالة، وإن أردت إرسال رسالة جديدة اضغط "رسالة جديدة".</p>
+<div id="msgs"></div>
+<button class="g" onclick="addMsg()">+ رسالة جديدة</button>
+</div>
+
+<div class="card">
+<h2>الدعم الفني</h2>
+<label>واتساب (رقم بصيغة دولية)</label><input type="text" id="sup_wa" dir="ltr" placeholder="9639xxxxxxxx">
+<label>رقم الاتصال</label><input type="text" id="sup_ph" dir="ltr">
+<label>تيليجرام (اسم المستخدم)</label><input type="text" id="sup_tg" dir="ltr" placeholder="username">
+</div>
+
+<div class="card">
+<h2>نصوص الرسائل</h2>
+<p class="s">اتركها فارغة لاستعمال النص الافتراضي.</p>
+<label>خطأ تسجيل الدخول (بيانات خاطئة)</label><input type="text" id="m_login_wrong">
+<label>نجاح شحن الكرت (استعمل {pin} لرقم الكرت)</label><input type="text" id="m_card_ok">
+<label>كرت غير موجود</label><input type="text" id="m_card_wrong">
+<label>كرت مستخدم</label><input type="text" id="m_card_used">
+<label>كرت منتهي أو موقوف</label><input type="text" id="m_card_suspended">
+<label>الشعار النصي في شاشة البداية</label><input type="text" id="m_tagline">
+<label>نص شاشة الترحيب</label><input type="text" id="m_welcome_sub">
+<label>نص شاشة الدخول</label><input type="text" id="m_login_sub">
+<h2 style="margin-top:16px">استبدال رسائل السيرفر</h2>
+<p class="s">إذا احتوت رسالة السيرفر على الكلمة التي تكتبها (بالإنجليزية غالبًا) يظهر نصك بدلها.</p>
+<div id="custom"></div>
+<button class="g" onclick="addCustom()">+ إضافة استبدال</button>
+</div>
+
+<div class="card">
+<h2>الميزات</h2>
+<div class="chk"><input type="checkbox" id="f_redeem" checked><span>شحن الكرت</span></div>
+<div class="chk"><input type="checkbox" id="f_activate" checked><span>تفعيل الباقة</span></div>
+<div class="chk"><input type="checkbox" id="f_extend" checked><span>التمديد</span></div>
+<div class="chk"><input type="checkbox" id="f_change_package" checked><span>تغيير الباقة</span></div>
+<div class="chk"><input type="checkbox" id="f_edit_info" checked><span>تعديل الهاتف والعنوان</span></div>
+<div class="chk"><input type="checkbox" id="f_offers" checked><span>إظهار العروض</span></div>
+</div>
+
+<div class="card">
+<h2>وضع الصيانة</h2>
+<div class="chk"><input type="checkbox" id="m_on"><span>تفعيل الصيانة (يمنع الدخول ويعرض الرسالة)</span></div>
+<label>رسالة الصيانة</label><textarea id="m_msg"></textarea>
+</div>
+
+<div class="card">
+<h2>الكود الناتج</h2>
+<textarea id="out" class="out" readonly></textarea>
+<div class="row" style="margin-top:8px">
+<button onclick="copyOut()">نسخ الكود</button>
+<button class="g" onclick="togglePlain()">عرض JSON</button>
+</div>
+<div class="ok" id="msg"></div>
+<textarea id="plain" class="out" style="display:none" readonly></textarea>
+</div>
+
+<div class="card">
+<h2>استيراد كود سابق للتعديل عليه</h2>
+<textarea id="imp" class="out" placeholder="الصق الكود هنا"></textarea>
+<button class="g" style="margin-top:8px" onclick="importCode()">استيراد</button>
+</div>
+</div>
+
+<script>
+const KEY='Fawtara#Almajarh-2026';
+const $=id=>document.getElementById(id);
+const MSG_KEYS=['login_wrong','card_ok','card_wrong','card_used','card_suspended','tagline','welcome_sub','login_sub'];
+const FEATS=['redeem','activate','extend','change_package','edit_info','offers'];
+
+function enc(o){
+  const b=new TextEncoder().encode(JSON.stringify(o)),k=new TextEncoder().encode(KEY),out=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)out[i]=b[i]^k[i%k.length];
+  let s='';out.forEach(x=>s+=String.fromCharCode(x));return btoa(s);
+}
+function dec(str){
+  str=str.trim();
+  if(str[0]==='{')return JSON.parse(str);
+  const bin=atob(str.replace(/\s/g,'')),k=new TextEncoder().encode(KEY),out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i)^k[i%k.length];
+  return JSON.parse(new TextDecoder().decode(out));
+}
+function v(id){return $(id).value.trim()}
+
+function addCustom(k,t){
+  const d=document.createElement('div');d.className='row';d.style.marginBottom='6px';
+  d.innerHTML='<input type="text" class="ck" dir="ltr" placeholder="كلمة في رسالة السيرفر" value=""><input type="text" class="ct" placeholder="النص العربي" value=""><button class="d" onclick="this.parentNode.remove();build()">حذف</button>';
+  d.querySelector('.ck').value=k||'';d.querySelector('.ct').value=t||'';
+  d.querySelectorAll('input').forEach(i=>i.oninput=build);
+  $('custom').appendChild(d);
+}
+function addOffer(o){
+  o=o||{};
+  const d=document.createElement('div');d.className='offer';
+  d.innerHTML='<label>العنوان</label><input type="text" class="o_title"><label>الوصف</label><textarea class="o_body"></textarea><div class="row"><div><label>شارة (مثل -20%)</label><input type="text" class="o_badge"></div><div><label>ينتهي في</label><input type="date" class="o_until"></div></div><label>رابط (واتساب/موقع/اتصال tel:...)</label><input type="text" class="o_link" dir="ltr"><label>نص الزر</label><input type="text" class="o_button"><div class="chk"><input type="checkbox" class="o_active" checked><span>العرض فعّال</span></div><button class="d" onclick="this.parentNode.remove();build()">حذف العرض</button>';
+  d.querySelector('.o_title').value=o.title||'';d.querySelector('.o_body').value=o.body||'';
+  d.querySelector('.o_badge').value=o.badge||'';d.querySelector('.o_until').value=o.until||'';
+  d.querySelector('.o_link').value=o.link||'';d.querySelector('.o_button').value=o.button||'';
+  d.querySelector('.o_active').checked=o.active!==false;
+  d.querySelectorAll('input,textarea').forEach(i=>{i.oninput=build;i.onchange=build});
+  $('offers').appendChild(d);
+}
+
+function addMsg(o){
+  const fresh=!o;o=o||{};
+  const d=document.createElement('div');d.className='offer';
+  d.dataset.id=o.id||String(Date.now());
+  d.dataset.date=o.date||new Date().toISOString().slice(0,16).replace('T',' ');
+  d.innerHTML='<label>العنوان</label><input type="text" class="n_title"><label>نص الرسالة</label><textarea class="n_body"></textarea><label>رابط (اختياري)</label><input type="text" class="n_link" dir="ltr"><label>إلى (أرقام كروت مفصولة بفاصلة — اتركه فارغًا للجميع)</label><input type="text" class="n_to" dir="ltr"><small>التاريخ: '+d.dataset.date+'</small><br><button class="d" onclick="this.parentNode.remove();build()">حذف الرسالة</button>';
+  d.querySelector('.n_title').value=o.title||'';d.querySelector('.n_body').value=o.body||'';
+  d.querySelector('.n_link').value=o.link||'';d.querySelector('.n_to').value=(o.to||[]).join(', ');
+  d.querySelectorAll('input,textarea').forEach(i=>{i.oninput=build;i.onchange=build});
+  if(fresh&&$('msgs').firstChild)$('msgs').insertBefore(d,$('msgs').firstChild);else $('msgs').appendChild(d);
+  if(fresh)build();
+}
+function collect(){
+  const o={v:1};
+  const servers={};
+  if(v('local'))servers.local=v('local');
+  if(v('external'))servers.external=v('external');
+  if(Object.keys(servers).length)o.servers=servers;
+  if(v('network'))o.network=v('network');
+  if(v('currency'))o.currency=v('currency');
+  if(v('an_title')||v('an_msg'))o.announcement={level:$('an_level').value,title:v('an_title'),msg:v('an_msg')};
+  const offers=[...document.querySelectorAll('#offers .offer')].map(d=>({
+    title:d.querySelector('.o_title').value.trim(),body:d.querySelector('.o_body').value.trim(),
+    badge:d.querySelector('.o_badge').value.trim(),until:d.querySelector('.o_until').value,
+    link:d.querySelector('.o_link').value.trim(),button:d.querySelector('.o_button').value.trim(),
+    active:d.querySelector('.o_active').checked
+  })).filter(x=>x.title||x.body);
+  if(offers.length)o.offers=offers;
+  const notes=[...document.querySelectorAll('#msgs .offer')].map(d=>{
+    const to=d.querySelector('.n_to').value.split(',').map(x=>x.trim()).filter(Boolean);
+    const m={id:d.dataset.id,date:d.dataset.date,title:d.querySelector('.n_title').value.trim(),body:d.querySelector('.n_body').value.trim(),link:d.querySelector('.n_link').value.trim()};
+    if(to.length)m.to=to;
+    return m;
+  }).filter(x=>x.title||x.body);
+  if(notes.length)o.notifications=notes;
+  const sup={};
+  if(v('sup_wa'))sup.whatsapp=v('sup_wa');
+  if(v('sup_ph'))sup.phone=v('sup_ph');
+  if(v('sup_tg'))sup.telegram=v('sup_tg');
+  if(Object.keys(sup).length)o.support=sup;
+  const msgs={};
+  MSG_KEYS.forEach(k=>{if(v('m_'+k))msgs[k]=v('m_'+k)});
+  document.querySelectorAll('#custom .row').forEach(r=>{
+    const k=r.querySelector('.ck').value.trim().toLowerCase(),t=r.querySelector('.ct').value.trim();
+    if(k.length>2&&t)msgs[k]=t;
+  });
+  if(Object.keys(msgs).length)o.messages=msgs;
+  const feats={};
+  FEATS.forEach(f=>{if(!$('f_'+f).checked)feats[f]=false});
+  if(Object.keys(feats).length)o.features=feats;
+  if($('m_on').checked)o.maintenance={on:true,msg:v('m_msg')};
+  return o;
+}
+function build(){
+  const o=collect();
+  $('out').value=enc(o);
+  $('plain').value=JSON.stringify(o,null,2);
+  try{localStorage.setItem('fawtara_admin',JSON.stringify(o))}catch(e){}
+}
+function fill(o){
+  o=o||{};
+  $('local').value=(o.servers&&o.servers.local)||o.server||'';
+  $('external').value=(o.servers&&o.servers.external)||'';
+  $('network').value=o.network||'';
+  $('currency').value=o.currency||'';
+  const a=o.announcement||{};
+  $('an_level').value=a.level||'info';$('an_title').value=a.title||'';$('an_msg').value=a.msg||'';
+  $('offers').innerHTML='';(o.offers||[]).forEach(addOffer);
+  $('msgs').innerHTML='';(o.notifications||[]).forEach(addMsg);
+  const s=o.support||{};$('sup_wa').value=s.whatsapp||'';$('sup_ph').value=s.phone||'';$('sup_tg').value=s.telegram||'';
+  const m=o.messages||{};
+  MSG_KEYS.forEach(k=>{$('m_'+k).value=m[k]||''});
+  $('custom').innerHTML='';
+  Object.keys(m).filter(k=>MSG_KEYS.indexOf(k)<0).forEach(k=>addCustom(k,m[k]));
+  const f=o.features||{};FEATS.forEach(x=>{$('f_'+x).checked=f[x]!==false});
+  const mt=o.maintenance||{};$('m_on').checked=mt.on===true;$('m_msg').value=mt.msg||'';
+}
+function copyOut(){
+  const t=$('out');t.select();t.setSelectionRange(0,999999);
+  let ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(()=>{$('msg').textContent='تم النسخ ✓'});return}
+  $('msg').textContent=ok?'تم النسخ ✓':'حدّد النص وانسخه يدويًا';
+}
+function togglePlain(){const p=$('plain');p.style.display=p.style.display==='none'?'block':'none'}
+function importCode(){
+  try{fill(dec($('imp').value));build();$('msg').textContent='تم الاستيراد ✓'}
+  catch(e){$('msg').textContent='الكود غير صالح'}
+}
+document.querySelectorAll('input,textarea,select').forEach(i=>{
+  if(i.id==='out'||i.id==='plain'||i.id==='imp')return;
+  i.oninput=build;i.onchange=build;
+});
+try{const s=localStorage.getItem('fawtara_admin');if(s)fill(JSON.parse(s))}catch(e){}
+build();
+</script>
+</body>
+</html>
